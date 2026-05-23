@@ -2158,7 +2158,6 @@ body {
     .analytics-summary-grid {
         grid-template-columns: 1fr;
     }
-<<<<<<< HEAD
 }
 
 .cancel-booking-btn {
@@ -2247,22 +2246,6 @@ body {
     margin-top: 8px;
 }
 
-.booking-detail-actions {
-    display: flex;
-    gap: 14px;
-    margin-top: 28px;
-}
-
-.cancel-booking-btn {
-    border: none;
-    padding: 14px 24px;
-    border-radius: 14px;
-    background: #ef4444;
-    color: white;
-    font-weight: 900;
-    cursor: pointer;
-}
-
 @media (max-width: 1000px) {
     .booking-details-modern-card {
         grid-template-columns: 1fr;
@@ -2279,6 +2262,312 @@ body {
     .booking-details-total {
         text-align: left;
     }
-=======
->>>>>>> 08b6d1334bbe4e4929c1ad5c42e60f24abef3c50
+}
+
+.booking-list {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+.luxury-booking-card {
+    display: grid;
+    grid-template-columns: 1fr 220px;
+    align-items: center;
+    gap: 24px;
+    padding: 30px 36px;
+}
+
+.booking-price-box {
+    text-align: right;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 12px;
+}
+
+.booking-price-box strong {
+    margin: 0;
+}
+
+.booking-price-box .dashboard-btn,
+.booking-price-box form,
+.booking-price-box button {
+    width: 170px;
+}
+
+.booking-price-box form {
+    margin-top: 0 !important;
+}
+
+.booking-price-box button {
+    border: none;
+    cursor: pointer;
+}
+
+@media (max-width: 900px) {
+    .luxury-booking-card {
+        grid-template-columns: 1fr;
+    }
+
+    .booking-price-box {
+        text-align: left;
+        align-items: flex-start;
+    }
+}
+
+.luxury-page-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+}
+
+.luxury-page-card h2 {
+    margin: 0;
+}
+
+.luxury-page-card p {
+    margin: 0 0 10px 0;
+}
+
+.luxury-page-card .dashboard-btn {
+    margin-top: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: auto;
+}
+
+.payment-grid{
+    display:grid;
+    grid-template-columns:1fr 1.2fr;
+    gap:30px;
+    align-items:start;
+}
+
+.payment-card,
+.payment-history-card{
+    background:#10192f;
+    border-radius:20px;
+    padding:30px;
+    min-height:auto;   /* removes giant empty box */
+}
+
+.payment-card h2,
+.payment-history-card h2{
+    color:#ffd000;
+    margin-bottom:20px;
+}
+
+.booking-info p{
+    margin-bottom:12px;
+    color:white;
+}
+
+.payment-select{
+    width:100%;
+    padding:12px;
+    border-radius:10px;
+    margin:15px 0;
+    border:none;
+}
+
+.pay-btn{
+    display:inline-block;
+    background:#ffb000;
+    color:black;
+    font-weight:bold;
+    padding:12px 24px;
+    border:none;
+    border-radius:12px;
+    text-decoration:none;
+    cursor:pointer;
+}
+
+.history-item{
+    background:#1a233c;
+    padding:20px;
+    border-radius:16px;
+    margin-bottom:15px;
+    position:relative;
+}
+
+.history-item h3{
+    color:white;
+    margin-bottom:6px;
+}
+
+.history-item p,
+.history-item small{
+    color:#c9c9c9;
+}
+
+.history-item span{
+    position:absolute;
+    right:20px;
+    top:20px;
+    color:#ffd000;
+    font-weight:bold;
+}
+
+/* Mobile responsive */
+@media (max-width: 900px){
+    .payment-grid{
+        grid-template-columns:1fr;
+    }
+}
+
+.payment-grid {
+    display: grid;
+    grid-template-columns: 0.9fr 1.1fr;
+    gap: 28px;
+    align-items: start;
+}
+
+.payment-card {
+    min-height: auto !important;
+}
+
+.payment-empty-box {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 18px;
+    margin-top: 18px;
+}
+
+.payment-empty-box p {
+    margin: 0;
+    color: #94a3b8;
+}
+
+.payment-history-card {
+    max-height: 620px;
+    overflow-y: auto;
+}
+
+.payment-history-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 20px;
+}
+
+.payment-history-item span {
+    color: #facc15;
+    font-weight: 900;
+    white-space: nowrap;
+}
+
+.payment-history-item p,
+.payment-history-item small {
+    margin: 3px 0;
+    color: #94a3b8;
+}
+
+@media (max-width: 900px) {
+    .payment-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Payment select fix */
+.payment-card select {
+    width: 100%;
+    padding: 14px 16px;
+    border-radius: 14px;
+    border: 1px solid #334155;
+    background: #1a233c;
+    color: #ffffff;
+    font-size: 16px;
+    outline: none;
+    appearance: none;
+    cursor: pointer;
+}
+
+/* Dropdown options fix */
+.payment-card select option {
+    background: #1a233c;
+    color: #ffffff;
+    padding: 10px;
+}
+
+/* Focus effect */
+.payment-card select:focus {
+    border-color: #facc15;
+    box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.2);
+}
+
+.payment-card {
+    background: linear-gradient(145deg, #0f172a, #111c30);
+    border: 1px solid rgba(250, 204, 21, 0.22);
+    border-radius: 24px;
+    padding: 34px;
+    box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+}
+
+.payment-card h2 {
+    font-size: 28px;
+    color: #facc15;
+    margin-bottom: 24px;
+}
+
+.payment-card label {
+    display: block;
+    color: #cbd5e1;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.payment-card input,
+.payment-card select {
+    width: 100%;
+    padding: 15px 18px;
+    border-radius: 14px;
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    background: #172033;
+    color: #f8fafc;
+    font-size: 15px;
+    margin-bottom: 18px;
+    outline: none;
+}
+
+.payment-card select option {
+    background: #172033;
+    color: #f8fafc;
+}
+
+.payment-card input:focus,
+.payment-card select:focus {
+    border-color: #facc15;
+    box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.18);
+}
+
+.payment-submit {
+    margin-top: 10px;
+    min-width: 150px;
+}
+
+.payment-history-item {
+    background: #172033;
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    border-radius: 18px;
+    padding: 20px;
+    margin-bottom: 16px;
+}
+
+.payment-history-item strong {
+    color: #f8fafc;
+    font-size: 18px;
+}
+
+.payment-history-item span {
+    color: #facc15;
+    font-weight: 900;
+}
+
+.payment-history-item p,
+.payment-history-item small {
+    color: #94a3b8;
 }

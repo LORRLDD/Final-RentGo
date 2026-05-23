@@ -39,38 +39,57 @@
             <div class="payment-card">
                 <h2>Pay Booking</h2>
 
-                <form action="{{ route('payments.store') }}" method="POST">
-                    @csrf
+                @if($booking)
+                    <form action="{{ route('payments.store') }}" method="POST">
+                        @csrf
 
-                    <label>Car Name</label>
-                    <input type="text" name="car_name" value="Honda HR-V" required>
+                        <input type="hidden" name="BookingID" value="{{ $booking->BookingID }}">
 
-                    <label>Amount</label>
-                    <input type="number" name="amount" value="4400" required>
+                        <label>Car Name</label>
+                        <input type="text"
+                               value="{{ $booking->car->Brand ?? 'Car' }} {{ $booking->car->Model ?? '' }}"
+                               readonly>
 
-                    <label>Payment Method</label>
-                    <select name="payment_method" required>
-                        <option value="GCash">GCash</option>
-                        <option value="Maya">Maya</option>
-                        <option value="Credit Card">Credit Card</option>
-                        <option value="Cash">Cash</option>
-                    </select>
+                        <label>Amount</label>
+                        <input type="number"
+                               value="{{ $booking->TotalAmount }}"
+                               readonly>
 
-                    <button type="submit" class="dashboard-btn payment-submit">
-                        Pay Now
-                    </button>
-                </form>
+<select name="payment_method" required>
+    <option value="GCash">GCash</option>
+    <option value="Maya">Maya</option>
+    <option value="Credit Card">Credit Card</option>
+    <option value="Bank">Bank</option>
+    <option value="Cash">Cash</option>
+</select>
+
+                        <button type="submit" class="dashboard-btn payment-submit">
+                            Pay Now
+                        </button>
+                    </form>
+                @else
+                    <div class="payment-empty-box">
+                        <p>No approved booking selected for payment.</p>
+
+                        <a href="{{ route('bookings.index') }}" class="dashboard-btn">
+                            Go to My Bookings
+                        </a>
+                    </div>
+                @endif
             </div>
 
-            <div class="payment-card">
+            <div class="payment-card payment-history-card">
                 <h2>Payment History</h2>
 
                 @forelse($payments as $payment)
                     <div class="payment-history-item">
-                        <strong>{{ $payment->car_name }}</strong>
+                        <div>
+                            <strong>{{ $payment->car_name }}</strong>
+                            <p>{{ $payment->payment_method }} • {{ $payment->status }}</p>
+                            <small>{{ $payment->reference_number }}</small>
+                        </div>
+
                         <span>₱{{ number_format($payment->amount, 2) }}</span>
-                        <p>{{ $payment->payment_method }} • {{ $payment->status }}</p>
-                        <small>{{ $payment->reference_number }}</small>
                     </div>
                 @empty
                     <p class="empty-payment">No payments yet.</p>

@@ -2,9 +2,11 @@
 
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Mail;
 use App\Models\Booking;
 use App\Models\User;
 use App\Models\Car;
+use App\Mail\BookingAcceptedMail;
 
 use App\Http\Controllers\CarController;
 use App\Http\Controllers\BookingController;
@@ -39,27 +41,26 @@ Route::post('/book', [BookingController::class, 'store'])
 
 
 // =========================
-<<<<<<< HEAD
 // USER DASHBOARD (DB CONNECTED)
-=======
-// USER DASHBOARD
->>>>>>> 08b6d1334bbe4e4929c1ad5c42e60f24abef3c50
 // =========================
 Route::get('/dashboard', function () {
     if (Auth::user()->role === 'admin') {
         return redirect()->route('admin.dashboard');
     }
 
-<<<<<<< HEAD
     $bookings = Booking::with('car')
         ->where('CustomerID', Auth::id())
         ->latest('BookingID')
         ->get();
 
-    $totalBookings = $bookings->count();
+    $activeBookings = $bookings->whereNotIn('BookingStatus', ['Cancelled', 'Completed']);
+
+    $totalBookings = $activeBookings->count();
     $upcomingTrips = $bookings->where('BookingStatus', 'Booked')->count();
     $completedTrips = $bookings->where('BookingStatus', 'Completed')->count();
-    $totalSpent = $bookings->sum('TotalAmount');
+    $totalSpent = $bookings
+        ->whereNotIn('BookingStatus', ['Cancelled', 'Pending'])
+        ->sum('TotalAmount');
 
     $latestBooking = $bookings->first();
 
@@ -71,9 +72,6 @@ Route::get('/dashboard', function () {
         'totalSpent',
         'latestBooking'
     ));
-=======
-    return view('dashboard');
->>>>>>> 08b6d1334bbe4e4929c1ad5c42e60f24abef3c50
 })->middleware('auth')->name('dashboard');
 
 
@@ -82,21 +80,17 @@ Route::get('/dashboard', function () {
 // =========================
 Route::middleware('auth')->group(function () {
 
-<<<<<<< HEAD
     // ADMIN DASHBOARD (DB CONNECTED)
-=======
-    // ADMIN DASHBOARD
->>>>>>> 08b6d1334bbe4e4929c1ad5c42e60f24abef3c50
     Route::get('/admin-dashboard', function () {
         if (Auth::user()->role !== 'admin') {
             abort(403);
         }
 
-<<<<<<< HEAD
         $totalCars = Car::count();
         $totalCustomers = User::where('role', 'customer')->count();
-        $totalBookings = Booking::count();
-        $totalRevenue = Booking::sum('TotalAmount');
+        $totalBookings = Booking::whereNotIn('BookingStatus', ['Cancelled', 'Completed'])->count();
+        $totalRevenue = Booking::whereNotIn('BookingStatus', ['Cancelled', 'Pending'])
+            ->sum('TotalAmount');
 
         $customers = User::where('role', 'customer')
             ->latest()
@@ -110,9 +104,6 @@ Route::middleware('auth')->group(function () {
             'totalRevenue',
             'customers'
         ));
-=======
-        return view('admin.dashboard');
->>>>>>> 08b6d1334bbe4e4929c1ad5c42e60f24abef3c50
     })->name('admin.dashboard');
 
 
@@ -174,24 +165,46 @@ Route::middleware('auth')->group(function () {
         return view('admin.customers', compact('customers'));
     })->name('admin.customers');
 
-<<<<<<< HEAD
-    // ADMIN ACCEPT BOOKING
-Route::put('/admin-booking-accept/{id}', function ($id) {
-    if (Auth::user()->role !== 'admin') {
-        abort(403);
-    }
 
-    $booking = Booking::where('BookingID', $id)->firstOrFail();
+    // ADMIN ACCEPT BOOKING + EMAIL CUSTOMER
+    Route::put('/admin-booking-accept/{id}', function ($id) {
+        if (Auth::user()->role !== 'admin') {
+            abort(403);
+        }
 
-    if ($booking->BookingStatus === 'Pending') {
-        $booking->BookingStatus = 'Booked';
-        $booking->save();
-    }
+        $booking = Booking::with(['car', 'user'])
+            ->where('BookingID', $id)
+            ->firstOrFail();
 
-    return back()->with('success', 'Booking accepted successfully.');
-})->name('admin.booking.accept');
-=======
->>>>>>> 08b6d1334bbe4e4929c1ad5c42e60f24abef3c50
+        if ($booking->BookingStatus === 'Pending') {
+            $booking->BookingStatus = 'Booked';
+            $booking->save();
+
+            if ($booking->user && $booking->user->email) {
+                Mail::to($booking->user->email)
+                    ->send(new BookingAcceptedMail($booking));
+            }
+        }
+
+        return back()->with('success', 'Booking accepted successfully. Email sent to customer.');
+    })->name('admin.booking.accept');
+
+
+    // ADMIN DELETE CANCELLED BOOKING
+    Route::delete('/admin-booking-delete/{id}', function ($id) {
+        if (Auth::user()->role !== 'admin') {
+            abort(403);
+        }
+
+        $booking = Booking::where('BookingID', $id)
+            ->where('BookingStatus', 'Cancelled')
+            ->firstOrFail();
+
+        $booking->delete();
+
+        return back()->with('success', 'Cancelled booking deleted successfully.');
+    })->name('admin.booking.delete');
+
 
     // ANALYTICS
     Route::get('/admin-analytics', function () {
@@ -199,34 +212,19 @@ Route::put('/admin-booking-accept/{id}', function ($id) {
             abort(403);
         }
 
-<<<<<<< HEAD
-$totalCars = Car::count();
-$availableCars = Car::where('Status', 'Available')->count();
-$rentedCars = Car::where('Status', 'Rented')->count();
-
-$totalCustomers = User::where('role', 'customer')->count();
-
-$totalBookings = Booking::whereNotIn('BookingStatus', ['Cancelled', 'Completed'])->count();
-$bookedBookings = Booking::where('BookingStatus', 'Booked')->count();
-$pendingBookings = Booking::where('BookingStatus', 'Pending')->count();
-$cancelledBookings = Booking::where('BookingStatus', 'Cancelled')->count();
-
-$totalRevenue = Booking::whereNotIn('BookingStatus', ['Cancelled', 'Pending'])
-    ->sum('TotalAmount');
-=======
         $totalCars = Car::count();
         $availableCars = Car::where('Status', 'Available')->count();
         $rentedCars = Car::where('Status', 'Rented')->count();
 
         $totalCustomers = User::where('role', 'customer')->count();
 
-        $totalBookings = Booking::count();
+        $totalBookings = Booking::whereNotIn('BookingStatus', ['Cancelled', 'Completed'])->count();
         $bookedBookings = Booking::where('BookingStatus', 'Booked')->count();
         $pendingBookings = Booking::where('BookingStatus', 'Pending')->count();
         $cancelledBookings = Booking::where('BookingStatus', 'Cancelled')->count();
 
-        $totalRevenue = Booking::sum('TotalAmount');
->>>>>>> 08b6d1334bbe4e4929c1ad5c42e60f24abef3c50
+        $totalRevenue = Booking::whereNotIn('BookingStatus', ['Cancelled', 'Pending'])
+            ->sum('TotalAmount');
 
         return view('admin.analytics', compact(
             'totalCars',
@@ -266,7 +264,6 @@ Route::get('/my-bookings', function () {
 
 
 // BOOKING DETAILS
-<<<<<<< HEAD
 Route::get('/booking-details/{id}', function ($id) {
 
     $booking = Booking::with('car')
@@ -280,19 +277,13 @@ Route::get('/booking-details/{id}', function ($id) {
 
 })->middleware('auth')->name('booking.details');
 
-=======
-Route::get('/booking-details', function () {
-    return view('bookings.details');
-})->middleware('auth')->name('booking.details');
 
-
->>>>>>> 08b6d1334bbe4e4929c1ad5c42e60f24abef3c50
 // BOOK AGAIN
 Route::get('/book-again', function () {
     return redirect()->route('cars.show', 2);
 })->middleware('auth')->name('book.again');
 
-<<<<<<< HEAD
+
 // CANCEL BOOKING
 Route::put('/booking-cancel/{id}', function ($id) {
 
@@ -312,8 +303,7 @@ Route::put('/booking-cancel/{id}', function ($id) {
         ->with('success', 'Booking cancelled successfully.');
 
 })->middleware('auth')->name('booking.cancel');
-=======
->>>>>>> 08b6d1334bbe4e4929c1ad5c42e60f24abef3c50
+
 
 // PROFILE
 Route::get('/my-profile', [ProfileController::class, 'edit'])
